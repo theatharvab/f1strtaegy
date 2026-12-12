@@ -4,7 +4,12 @@ degredation=[0.12,0.07,0.04]
 
 pitStopTime=22.0
 
-def simRace(raceLength,tire):
+def formatTime(sec):
+    minutes=int(sec//60)
+    seconds=sec%60
+    return f"{minutes} minutes {seconds:.2f} seconds"
+
+def simRace(raceLength,tire,pitLap):
     totalTime=0
     tireAge=0
     lapTimes=[]
@@ -16,34 +21,36 @@ def simRace(raceLength,tire):
         totalTime+=lapTime
         tireAge+=1
 
-    return totalTime,lapTimes
+        if lap==pitLap and pitLap!=0:
+            totalTime+=pitStopTime
+            tireAge=0
 
+    return totalTime,lapTimes
 
 def displayResults(results):
     totalTime,lapTimes=results
 
     print("\nRace Results")
-    print("Total Time:",round(totalTime,2))
 
     for i in range(len(lapTimes)):
-        print("Lap",i+1,":",round(lapTimes[i],3))
+        print("Lap",i+1,":",round(lapTimes[i],3),"seconds")
 
-def compareStrategies(strategy1,strategy2):
-    #Race strategies are a Work in Progress, it is harder to implement than I thought
-    pass
+    print("\nTotal Race Time:",formatTime(totalTime))
 
 def main():
     print("F1 Strategy Simulator")
 
     raceLength=int(input("Enter race length: "))
 
-    print("1. Soft")
-    print("2. Medium")
-    print("3. Hard")
+    print("\nChoose tire compound:")
+    for i in range(len(tireCompounds)):
+        print(i+1,".",tireCompounds[i])
 
     tire=int(input("Choose tire compound: "))-1
 
-    results=simRace(raceLength,tire)
+    pitLap=int(input("Enter pit stop lap (0 for no stop): "))
+
+    results=simRace(raceLength,tire,pitLap)
     displayResults(results)
 
 if __name__=="__main__":
